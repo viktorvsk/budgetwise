@@ -1,0 +1,31 @@
+<%= form_with model: category, class: "space-y-3" do |f| %>
+  <% if category.errors.any? %>
+    <div class="alert alert-error text-sm p-2">
+      <%= category.errors.full_messages.to_sentence %>
+    </div>
+  <% end %>
+
+  <div class="form-control">
+    <%= f.label :name, "Name", class: "label label-text" %>
+    <%= f.text_field :name, class: "input input-bordered input-sm w-full", placeholder: "e.g. Salary, Rent" %>
+  </div>
+
+  <div class="form-control">
+    <%= f.label :category_type, "Type", class: "label label-text" %>
+    <%= f.select :category_type,
+      [["Income", "income"], ["Expense", "expense"]],
+      { include_blank: "Select type…" },
+      class: "select select-bordered select-sm w-full" %>
+  </div>
+
+  <div class="form-control">
+    <%= f.label :color, "Color", class: "label label-text" %>
+    <div class="flex gap-2 items-center">
+      <%= f.color_field :color, class: "w-10 h-10 rounded cursor-pointer border-0 bg-transparent p-0" %>
+      <%= f.text_field :color, class: "input input-bordered input-sm flex-1 font-mono", placeholder: "#6366f1",
+            data: { "color-picker-target": "hex" } %>
+    </div>
+  </div>
+
+  <%= f.submit category.persisted? ? "Update" : "Create Category", class: "btn btn-primary btn-sm w-full" %>
+<% end %>

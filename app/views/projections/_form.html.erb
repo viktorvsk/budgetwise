@@ -1,0 +1,61 @@
+<%= form_with model: projection, class: "space-y-3" do |f| %>
+  <% if projection.errors.any? %>
+    <div class="alert alert-error text-sm p-2">
+      <%= projection.errors.full_messages.to_sentence %>
+    </div>
+  <% end %>
+
+  <div class="form-control">
+    <%= f.label :category_id, "Category", class: "label label-text" %>
+    <%= f.select :category_id,
+      grouped_options_for_select(
+        {
+          "Income" => categories.select(&:income?).map { |c| [c.name, c.id] },
+          "Expense" => categories.select(&:expense?).map { |c| [c.name, c.id] }
+        },
+        projection.category_id
+      ),
+      { include_blank: "Select category…" },
+      class: "select select-bordered select-sm w-full" %>
+  </div>
+
+  <div class="form-control">
+    <%= f.label :amount, "Amount", class: "label label-text" %>
+    <%= f.number_field :amount, step: "0.01", min: "0.01", class: "input input-bordered input-sm w-full", placeholder: "0.00" %>
+  </div>
+
+  <div class="form-control">
+    <%= f.label :projected_on, "Starting date", class: "label label-text" %>
+    <%= f.date_field :projected_on, class: "input input-bordered input-sm w-full" %>
+  </div>
+
+  <div class="form-control">
+    <%= f.label :description, "Description", class: "label label-text" %>
+    <%= f.text_field :description, class: "input input-bordered input-sm w-full", placeholder: "Optional" %>
+  </div>
+
+  <div class="form-control">
+    <label class="label cursor-pointer justify-start gap-3">
+      <%= f.check_box :is_recurring, class: "checkbox checkbox-sm" %>
+      <span class="label-text">Recurring</span>
+    </label>
+  </div>
+
+  <div class="form-control" id="recurrence_months_field">
+    <%= f.label :recurrence_months, "Repeat every (months)", class: "label label-text" %>
+    <%= f.number_field :recurrence_months, min: 1, class: "input input-bordered input-sm w-full", placeholder: "e.g. 1 for monthly" %>
+  </div>
+
+  <%= f.submit projection.persisted? ? "Update" : "Add Projection", class: "btn btn-primary btn-sm w-full" %>
+<% end %>
+
+<script>
+  (function() {
+    var cb = document.querySelector('[name="projection[is_recurring]"][type=checkbox]');
+    var field = document.getElementById('recurrence_months_field');
+    if (!cb || !field) return;
+    function toggle() { field.style.display = cb.checked ? '' : 'none'; }
+    cb.addEventListener('change', toggle);
+    toggle();
+  })();
+</script>

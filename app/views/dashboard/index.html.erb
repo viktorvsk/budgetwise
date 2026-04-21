@@ -1,0 +1,139 @@
+<%= content_for :title, "Dashboard — Budget Tracker" %>
+
+<div class="space-y-6">
+
+  <%# Top stat cards %>
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <div class="stat bg-base-100 rounded-box shadow">
+      <div class="stat-title">Current Balance</div>
+      <div class="stat-value <%= balance_color(@current_balance) %>"><%= money(@current_balance) %></div>
+      <div class="stat-desc">Starting: <%= money(@account_setting.starting_balance) %></div>
+    </div>
+    <% this_month = @history.last %>
+    <div class="stat bg-base-100 rounded-box shadow">
+      <div class="stat-title">This Month Income</div>
+      <div class="stat-value text-success"><%= money(this_month&.income) %></div>
+      <div class="stat-desc">Avg/mo: <%= money(@avg[:income]) %></div>
+    </div>
+    <div class="stat bg-base-100 rounded-box shadow">
+      <div class="stat-title">This Month Expenses</div>
+      <div class="stat-value text-error"><%= money(this_month&.expenses) %></div>
+      <div class="stat-desc">Avg/mo: <%= money(@avg[:expenses]) %></div>
+    </div>
+  </div>
+
+  <%# 12-month Forecast chart %>
+  <div class="card bg-base-100 shadow">
+    <div class="card-body">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="card-title">12-Month Forecast</h2>
+        <div class="flex gap-4 text-sm">
+          <span class="flex items-center gap-1"><span class="inline-block w-3 h-3 rounded-full bg-success"></span>Positive</span>
+          <span class="flex items-center gap-1"><span class="inline-block w-3 h-3 rounded-full bg-error"></span>Negative</span>
+          <span class="flex items-center gap-1"><span class="inline-block w-3 h-3 rounded-full bg-base-300"></span>Actual</span>
+        </div>
+      </div>
+
+      <% max_balance = @projection.map { |m| m.balance.abs }.max || 1 %>
+      <div class="overflow-x-auto">
+        <div class="flex items-end gap-2 min-w-max h-48 pb-8 relative">
+          <% @projection.each do |m| %>
+            <% bar_h = pct_bar_width(m.balance, max_balance) %>
+            <% bar_color = m.balance >= 0 ? "bg-success" : "bg-error" %>
+            <% bar_opacity = m.kind == :past ? "opacity-40" : (m.kind == :current ? "opacity-70" : "opacity-100") %>
+            <div class="flex flex-col items-center gap-1 w-14">
+              <span class="text-xs <%= balance_color(m.balance) %> font-mono"><%= money(m.balance) %></span>
+              <div class="w-10 <%= bar_color %> <%= bar_opacity %> rounded-t transition-all" style="height: <%= bar_h %>%;"></div>
+              <span class="text-xs text-base-content/60 rotate-45 origin-left mt-1"><%= month_label(m.month) %></span>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <%# Historical summary table %>
+  <div class="card bg-base-100 shadow">
+    <div class="card-body">
+      <h2 class="card-title mb-2">Monthly History</h2>
+      <div class="overflow-x-auto">
+        <table class="table table-sm">
+          <thead>
+            <tr>
+              <th>Month</th>
+              <th class="text-right text-success">Income</th>
+              <th class="text-right text-error">Expenses</th>
+              <th class="text-right">Net</th>
+              <th class="text-right">Balance</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @history.each do |m| %>
+              <tr class="<%= m.kind == :current ? 'bg-base-200' : '' %>">
+                <td class="font-medium">
+                  <%= month_label(m.month) %>
+                  <% if m.kind == :current %>
+                    <span class="badge badge-xs badge-primary ml-1">now</span>
+                  <% end %>
+                </td>
+                <td class="text-right text-success"><%= money(m.income) %></td>
+                <td class="text-right text-error"><%= money(m.expenses) %></td>
+                <td class="text-right font-semibold <%= balance_color(m.net) %>"><%= money(m.net, show_sign: true) %></td>
+                <td class="text-right font-bold <%= balance_color(m.balance) %>"><%= money(m.balance) %></td>
+                <td>
+                  <%= link_to "View", transactions_path(month: m.month.strftime("%Y-%m")), class: "btn btn-xs btn-ghost" %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <%# Forecast details table %>
+  <div class="card bg-base-100 shadow">
+    <div class="card-body">
+      <div class="flex items-center justify-between mb-2">
+        <h2 class="card-title">Forecast Detail</h2>
+        <div class="text-sm text-base-content/60">Based on projections + last 3-month average</div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="table table-sm">
+          <thead>
+            <tr>
+              <th>Month</th>
+              <th class="text-right text-success">Income</th>
+              <th class="text-right text-error">Expenses</th>
+              <th class="text-right">Net</th>
+              <th class="text-right">Projected Balance</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @projection.each do |m| %>
+              <tr class="<%= m.kind == :current ? 'bg-base-200' : '' %>">
+                <td class="font-medium">
+                  <%= month_label(m.month) %>
+                  <% if m.kind == :current %>
+                    <span class="badge badge-xs badge-primary ml-1">now</span>
+                  <% elsif m.kind == :future %>
+                    <span class="badge badge-xs badge-ghost ml-1">projected</span>
+                  <% end %>
+                </td>
+                <td class="text-right text-success"><%= money(m.income) %></td>
+                <td class="text-right text-error"><%= money(m.expenses) %></td>
+                <td class="text-right font-semibold <%= balance_color(m.net) %>"><%= money(m.net, show_sign: true) %></td>
+                <td class="text-right font-bold <%= balance_color(m.balance) %>"><%= money(m.balance) %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+      <p class="text-xs text-base-content/50 mt-2">
+        Average monthly net (last 3 months): <%= money(@avg[:net], show_sign: true) %>
+      </p>
+    </div>
+  </div>
+
+</div>

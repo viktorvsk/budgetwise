@@ -1,0 +1,13 @@
+<%= content_for :title, "Edit Projection — Budget Tracker" %>
+
+<div class="max-w-md">
+  <div class="mb-4">
+    <%= link_to "&larr; Back".html_safe, projections_path, class: "btn btn-ghost btn-sm" %>
+  </div>
+  <div class="card bg-base-100 shadow">
+    <div class="card-body">
+      <h2 class="card-title">Edit Projection</h2>
+      <%= render "form", projection: @projection, categories: @categories %>
+    </div>
+  </div>
+</div>

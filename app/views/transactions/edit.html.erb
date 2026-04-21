@@ -1,0 +1,13 @@
+<%= content_for :title, "Edit Transaction — Budget Tracker" %>
+
+<div class="max-w-md">
+  <div class="mb-4">
+    <%= link_to "&larr; Back".html_safe, transactions_path, class: "btn btn-ghost btn-sm" %>
+  </div>
+  <div class="card bg-base-100 shadow">
+    <div class="card-body">
+      <h2 class="card-title">Edit Transaction</h2>
+      <%= render "form", transaction: @transaction, categories: @categories %>
+    </div>
+  </div>
+</div>

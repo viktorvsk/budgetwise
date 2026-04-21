@@ -1,0 +1,38 @@
+<%= form_with model: transaction, class: "space-y-3" do |f| %>
+  <% if transaction.errors.any? %>
+    <div class="alert alert-error text-sm p-2">
+      <%= transaction.errors.full_messages.to_sentence %>
+    </div>
+  <% end %>
+
+  <div class="form-control">
+    <%= f.label :category_id, "Category", class: "label label-text" %>
+    <%= f.select :category_id,
+      grouped_options_for_select(
+        {
+          "Income" => categories.select(&:income?).map { |c| [c.name, c.id] },
+          "Expense" => categories.select(&:expense?).map { |c| [c.name, c.id] }
+        },
+        transaction.category_id
+      ),
+      { include_blank: "Select category…" },
+      class: "select select-bordered select-sm w-full" %>
+  </div>
+
+  <div class="form-control">
+    <%= f.label :amount, "Amount", class: "label label-text" %>
+    <%= f.number_field :amount, step: "0.01", min: "0.01", class: "input input-bordered input-sm w-full", placeholder: "0.00" %>
+  </div>
+
+  <div class="form-control">
+    <%= f.label :occurred_on, "Date", class: "label label-text" %>
+    <%= f.date_field :occurred_on, class: "input input-bordered input-sm w-full" %>
+  </div>
+
+  <div class="form-control">
+    <%= f.label :description, "Description", class: "label label-text" %>
+    <%= f.text_field :description, class: "input input-bordered input-sm w-full", placeholder: "Optional" %>
+  </div>
+
+  <%= f.submit transaction.persisted? ? "Update" : "Add Transaction", class: "btn btn-primary btn-sm w-full" %>
+<% end %>

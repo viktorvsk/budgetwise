@@ -1,0 +1,25 @@
+<%= content_for :title, "Settings — Budget Tracker" %>
+
+<div class="max-w-md">
+  <div class="mb-4">
+    <%= link_to "&larr; Back".html_safe, root_path, class: "btn btn-ghost btn-sm" %>
+  </div>
+  <div class="card bg-base-100 shadow">
+    <div class="card-body">
+      <h2 class="card-title">Settings</h2>
+      <p class="text-sm text-base-content/60">Set your account's starting balance — the balance before any tracked transactions.</p>
+      <%= form_with model: @account_setting, url: settings_path, method: :patch, class: "space-y-4 mt-4" do |f| %>
+        <% if @account_setting.errors.any? %>
+          <div class="alert alert-error text-sm p-2">
+            <%= @account_setting.errors.full_messages.to_sentence %>
+          </div>
+        <% end %>
+        <div class="form-control">
+          <%= f.label :starting_balance, "Starting Balance", class: "label label-text" %>
+          <%= f.number_field :starting_balance, step: "0.01", class: "input input-bordered w-full", placeholder: "0.00" %>
+        </div>
+        <%= f.submit "Save", class: "btn btn-primary w-full" %>
+      <% end %>
+    </div>
+  </div>
+</div>

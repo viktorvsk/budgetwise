@@ -1,0 +1,46 @@
+<%= content_for :title, "Categories — Budget Tracker" %>
+
+<div class="flex flex-col lg:flex-row gap-6">
+
+  <%# Add category form %>
+  <div class="lg:w-72 shrink-0">
+    <div class="card bg-base-100 shadow sticky top-4">
+      <div class="card-body">
+        <h2 class="card-title text-base">New Category</h2>
+        <%= render "form", category: @category %>
+      </div>
+    </div>
+  </div>
+
+  <%# Categories lists %>
+  <div class="flex-1 space-y-4">
+    <% { "Income" => @income_categories, "Expense" => @expense_categories }.each do |type_label, cats| %>
+      <div class="card bg-base-100 shadow">
+        <div class="card-body">
+          <h2 class="card-title text-base <%= type_label == 'Income' ? 'text-success' : 'text-error' %>">
+            <%= type_label %> Categories
+          </h2>
+          <% if cats.empty? %>
+            <p class="text-base-content/50 text-sm">None yet.</p>
+          <% else %>
+            <div class="divide-y divide-base-200">
+              <% cats.each do |cat| %>
+                <div class="flex items-center justify-between py-2">
+                  <div class="flex items-center gap-3">
+                    <span class="w-4 h-4 rounded-full shrink-0" style="background-color: <%= cat.color %>;"></span>
+                    <span class="font-medium"><%= cat.name %></span>
+                  </div>
+                  <div class="flex gap-1">
+                    <%= link_to "Edit", edit_category_path(cat), class: "btn btn-xs btn-ghost" %>
+                    <%= button_to "Delete", category_path(cat), method: :delete, class: "btn btn-xs btn-ghost text-error",
+                          data: { turbo_confirm: "Delete #{cat.name}? This will fail if transactions exist." } %>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>
